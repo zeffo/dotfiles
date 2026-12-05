@@ -20,32 +20,31 @@
 use std/util "path add"
 
 source ~/zoxide/.zoxide.nu
-source ~/.local/share/atuin/init.nu
 source ~/.config/nushell/theme.nu
 
 $env.PROMPT_COMMAND = {
-  [
-    (ansi {fg: $theme.pink})
-    (char -u e0b6)
-    (ansi {fg: $theme.crust bg: $theme.pink attr: b})
-    ($env.USER)
-    (ansi {fg: $theme.pink bg: $theme.rosewater})
-    (char -u e0bc)
-    (ansi {fg: $theme.rosewater bg: $theme.flamingo})
-    (char -u e0bc)
-    (ansi {fg: $theme.flamingo bg: $theme.maroon})
-    (char -u e0bc)
-    (ansi {fg: $theme.maroon bg: $theme.red})
-    (char -u e0bc)
-    (ansi reset)
-    (ansi {fg: $theme.base bg: $theme.red})
-    (pwd | str replace $env.HOME '~')
-    (ansi {fg: $theme.red bg: $theme.base})
-    (char -u e0b4)
-    (ansi {fg: $theme.pink})
-    (char newline)
-    ($"(char -u f4c8) ")
-  ] | str join
+    [
+        (ansi {fg: $theme.pink})
+        (char -u e0b6)
+        (ansi {fg: $theme.crust bg: $theme.pink attr: b})
+        ($env.USER)
+        (ansi {fg: $theme.pink bg: $theme.rosewater})
+        (char -u e0bc)
+        (ansi {fg: $theme.rosewater bg: $theme.flamingo})
+        (char -u e0bc)
+        (ansi {fg: $theme.flamingo bg: $theme.maroon})
+        (char -u e0bc)
+        (ansi {fg: $theme.maroon bg: $theme.red})
+        (char -u e0bc)
+        (ansi reset)
+        (ansi {fg: $theme.base bg: $theme.red})
+        ($env.PWD | str replace $nu.home-dir '~')
+        (ansi {fg: $theme.red bg: $theme.base})
+        (char -u e0b4)
+        (ansi {fg: $theme.pink})
+        (char newline)
+        $"(char -u f4c8) "
+    ] | str join
 }
 $env.PROMPT_INDICATOR = " "
 $env.PROMPT_INDICATOR_VI_NORMAL = " "
@@ -53,195 +52,177 @@ $env.PROMPT_INDICATOR_VI_INSERT = " "
 $env.PROMPT_MULTILINE_INDICATOR = "~  "
 
 def in_git_repo [] {
-  (do -i { git rev-parse --abbrev-ref HEAD } | complete | get stderr | is-empty)
+    (
+        do -i { git rev-parse --abbrev-ref HEAD }
+        | complete
+        | get stderr
+        | is-empty
+    )
 }
 $env.PROMPT_COMMAND_RIGHT = {
-  let in_repo = in_git_repo
-  if $in_repo {
-    [
-      (ansi reset)
-      (ansi { fg: $theme.pink attr: b })
-      (char -u e0b6)
-      (ansi {fg: $theme.crust bg: $theme.pink })
-      (git branch --show-current)
-      (ansi {fg: $theme.pink bg: $theme.crust})
-      (char -u e0b4)
-    ] | str join
-  } else {
-    ""
-  }
+    let in_repo = in_git_repo
+    if $in_repo {
+        [
+            (ansi reset)
+            (ansi { fg: $theme.pink attr: b })
+            (char -u e0b6)
+            (ansi {fg: $theme.crust bg: $theme.pink })
+            (git branch --show-current)
+            (ansi {fg: $theme.pink bg: $theme.crust})
+            (char -u e0b4)
+        ] | str join
+    } else {
+        ""
+    }
 }
 
 $env.config.show_banner = false
 
 let MENU_STYLE = {
-  text: $theme.pink,
-  selected_text: {fg: $theme.base, bg: $theme.pink, attr: b}, 
-  description_text: {fg: $scheme.virtual_text, attr: i},
-  selected_match_text: {fg: $theme.base, bg: $theme.pink, attr: bui},
-  match_text: $theme.mauve
-} 
-
-$env.config = {
-  edit_mode: "vi"
-  buffer_editor: "nvim"
-  cursor_shape: {
-    vi_insert: "line"
-    vi_normal: "block"
-  }
-  history: {
-    sync_on_enter: true,
-    file_format: "sqlite"
-    max_size: 5_000_000
-  }
-  menus: [
-    {
-      name: completion_menu
-      only_buffer_difference: false
-      marker: " "
-      type: {
-        layout: columnar
-        columns: 1               
-        col_width: 5             
-        col_padding: 2
-      }
-      style: $MENU_STYLE
-    }
-    {
-      name: history_menu
-      only_buffer_difference: true
-      marker: " "
-      type: {
-        layout: list
-        page_size: 10
-      }
-      style: $MENU_STYLE
-    }
-  ]
-  keybindings: [
-    {
-      name: complete_history_hint_word
-      modifier: control
-      keycode: space
-      mode: [vi_normal vi_insert]
-      event: {send: HistoryHintWordComplete}
-    }
-    {
-      name: complete_history_hint
-      modifier: control_alt
-      keycode: space
-      mode: [vi_normal vi_insert]
-      event: {send: HistoryHintComplete}
-    }
-  ]
+    text: $theme.pink
+    selected_text: {fg: $theme.base, bg: $theme.pink, attr: b}
+    description_text: {fg: $scheme.virtual_text, attr: i}
+    selected_match_text: {fg: $theme.base, bg: $theme.pink, attr: bui}
+    match_text: $theme.mauve
 }
 
-$env.config = (
-    $env.config | upsert keybindings (
-        $env.config.keybindings
-        | append {
-            name: atuin
-            modifier: control
-            keycode: char_r
-            mode: [emacs, vi_normal, vi_insert]
-            event: { send: executehostcommand cmd: (_atuin_search_cmd) }
+$env.config.edit_mode = "vi"
+$env.config.buffer_editor = "nvim"
+$env.config.cursor_shape.vi_insert = "line"
+$env.config.cursor_shape.vi_normal = "block"
+$env.config.history.sync_on_enter = true
+$env.config.history.file_format = "sqlite"
+$env.config.history.max_size = 5_000_000
+
+$env.config.menus ++= [
+    {
+        name: completion_menu
+        only_buffer_difference: false
+        marker: " "
+        type: {
+            layout: columnar
+            columns: 1
+            col_width: 5
+            col_padding: 2
         }
-    )
-)
+        style: $MENU_STYLE
+    }
+    {
+        name: history_menu
+        only_buffer_difference: true
+        marker: " "
+        type: {layout: list, page_size: 10}
+        style: $MENU_STYLE
+    }
+]
+$env.config.keybindings ++= [
+    {
+        name: complete_history_hint_word
+        modifier: control
+        keycode: space
+        mode: [vi_normal vi_insert]
+        event: {send: HistoryHintWordComplete}
+    }
+    {
+        name: complete_history_hint
+        modifier: control_alt
+        keycode: space
+        mode: [vi_normal vi_insert]
+        event: {send: HistoryHintComplete}
+    }
+]
 
 # Completers
 
-let fish_completer = {|spans|
-  fish --command $'complete "--do-complete=($spans | str join " ")"'
+let fish_completer = {|place: record|
+    fish --command $'complete "--do-complete=($place.command | str join " ")"'
     | from tsv --flexible --noheaders --no-infer
     | rename value description
 }
 
-
-$env.config.completions.external = {
-  enable: true
-  max_results: 10
-  completer: {|spans|
-    match $spans.0 {
-      _ => $fish_completer
-    } | do $in $spans
-  }
-}
+$env.config.completions.external.enable = true
+$env.config.completions.external.max_results = 10
+$env.config.completions.external.completer = {|place: record| match ($place.command | first) {
+    _ => (do $fish_completer $place)
+} }
 
 # Custom
 
 def rand_file_name [] {
-  let randuuid = random uuid
-  return $'/tmp/($randuuid).md'
+    let randuuid = random uuid
+    return $'/tmp/($randuuid).md'
 }
 
-def sp [fp?: string ] {
-  if ($fp | describe) == "nothing" {
-    let path = rand_file_name
-    nvim $path
-    rm $path
-  } else { 
-    nvim $fp
-  }
+def sp [fp?: string] {
+    if ($fp | describe) == "nothing" {
+        let path = rand_file_name
+        nvim $path
+        rm $path
+    } else {
+        nvim $fp
+    }
 }
 
 def --env av [] {
-  let venv = ls -af | where name =~ .venv
-  if (($venv | is-not-empty) and (($venv | first | get type) == dir)) {
-    let path = ($venv | first | get name)
-    nu -e $"overlay use ($path)/bin/activate.nu"
-  } else {
-    let poetry = poetry env activate | complete
-    if ($poetry | get exit_code) == 0 {
-      nu -e ($poetry | get stdout)
+    let venv = ls -af | where name =~ .venv
+    if ($venv | is-not-empty) and (($venv | first | get type) == dir) {
+        let path = $venv | first | get name
+        nu -e $"overlay use ($path)/bin/activate.nu"
+    } else {
+        let poetry = poetry env activate | complete
+        if ($poetry | get exit_code) == 0 {
+            nu -e ($poetry | get stdout)
+        }
     }
-  }
 }
 
 def fan [...args] {
-  let dev = atmbrg scan-one
-  atmbrg --device $dev ...$args
+    let dev = atmbrg scan-one
+    atmbrg --device $dev ...$args
+}
+
+def --wrapped lavat [...args] {
+    $env.TERM = "xterm-256color"
+    term_lavat ...$args
 }
 
 def syu [] {
-  topgrade --only cargo firmware go rustup system tldr custom_commands
+    topgrade --only cargo firmware go rustup system custom_commands
 }
 
 def compress [quality: int] {
-  wl-paste | magick - -format PNG -quality $quality - | wl-copy
+    wl-paste | magick - -format PNG -quality $quality - | wl-copy
 }
 
-def c-complete [context: string] {
-  let parts = ($context | split row " " | skip 1)
-  let contracted = $parts | get 0 | str starts-with "~"
-  let expanded = $parts | get 0 | str starts-with $env.HOME
-  let target = (
-    if ($contracted) {
-      $parts | str replace "~" $env.HOME
-    } else {
-      $parts
+def c-complete [token: record] {
+    let typed = $token.text
+    if ($typed | str trim | is-empty) {
+        return null
     }
-  ) | get 0
 
-  # retract if contracted
-  let rifc = {|p| 
-    if ($expanded) {
-      $p | str replace "~" $env.HOME
+    let contracted = $typed | str starts-with "~"
+    let expanded = $typed | str starts-with $nu.home-dir
+    let target = if $contracted {
+        $typed | str replace "~" $nu.home-dir
     } else {
-      $p | str replace $env.HOME "~"
-    } 
-  }
+        $typed
+    }
 
-  if ($target | is-empty) or (($target | str trim) == "") {
-    return null
-  }
+    # retract if contracted
+    let rifc = {|p|
+        if $expanded {
+            $p | str replace "~" $nu.home-dir
+        } else {
+            $p | str replace $nu.home-dir "~"
+        }
+    }
 
-  let zox = (
+    let zox = (
     zoxide query -l -s --exclude $env.PWD -- $target
     | lines
     | first 20
     | each {|row|
-        let sp = ($row | str trim | split row " " -n 2)
+        let sp = $row | str trim | split row " " -n 2
         {
           value: (do $rifc ($sp | get 1))
           description: ($sp | get 0)
@@ -249,60 +230,64 @@ def c-complete [context: string] {
       }
   )
 
-  let done = ($zox | get value)
+    let done = $zox | get value
 
-  let get_ls = {|path|     
-    ls -af $path
-    | where type == dir
-    | get name
-    | where {|n| not ($n in $done) }
-    | each {|n| { value: (do $rifc $n) } }
-  }
+    let get_ls = {|path|
+        ls -af $path
+        | where type == dir
+        | get name
+        | where {|n| not ($n in $done) }
+        | each {|n| { value: (do $rifc $n) } }
+    }
 
-  let local = (
+    let local = (
     do $get_ls "."
   )
 
-  let remote = (
+    let remote = (
     try {
-      do $get_ls ($target | path split | slice 0..-1 | path join) 
+      do $get_ls ($target | path split | slice 0..-1 | path join)
     } catch {
       []
     }
   )
 
-  let results = ($zox | append $remote | append $local | uniq-by value)
+    let results = (
+        $zox
+        | append $remote
+        | append $local
+        | uniq-by value
+    )
 
-  if ($results | is-empty) {
-    return null
-  }
-
-  {
-    options: {
-      case_sensitive: false
-      completion_algorithm: fuzzy
-      positional: false
-      sort: false
+    if ($results | is-empty) {
+        return null
     }
-    completions: $results
-  }
+
+    {
+        options: {
+            case_sensitive: false
+            completion_algorithm: fuzzy
+            positional: false
+            sort: false
+        }
+        completions: $results
+    }
 }
 
-
 export def --env c [...path: string@c-complete] {
-  z ($path | str join " ")
+    z ($path | str join " ")
 }
 
 export def v [...args: string] {
-  if ($args | length) == 0 {
-    nvim .
-  } else {
-    nvim ...$args
-  }
+    if ($args | length) == 0 {
+        nvim .
+    } else {
+        nvim ...$args
+    }
 }
 
 export def --env sv [...paths: string] {
-  sudo -e ($paths | str join " ")
+    sudo -e ($paths | str join " ")
 }
 
 # Aliases
@@ -318,10 +303,10 @@ alias erd = erd -H
 
 # Environment
 
-path add "~/.cargo/bin"
+path add ($nu.home-dir | path join ".cargo" "bin")
 path add "/usr/local/bin"
-path add "~/go/bin"
-path add "~/.local/bin"
+path add ($nu.home-dir | path join "go" "bin")
+path add ($nu.home-dir | path join ".local" "bin")
 $env.BAT_THEME = "Catppuccin Mocha"
 $env.EDITOR = "nvim"
 $env.TERMINAL = "kitty"
@@ -335,4 +320,3 @@ $env.LS_COLORS = (vivid generate ~/.config/nushell/vivid_theme.yml)
 
 pokeget random --hide-name
 char newline
-

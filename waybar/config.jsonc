@@ -115,7 +115,8 @@
     },
     "cava": {
         "framerate": 165,
-        "autosens": 1,
+        "autosens": 0,
+        "sensitivity": 1,
         "bars": 10,
         "source": "auto",
         "stereo": true,
@@ -124,7 +125,7 @@
         "monstercat": false,
         "waves": false,
         "input_delay": 2,
-        "noise_reduction": 0.5,
+        "noise_reduction": 0.7,
         "format-icons": [
             "\u2581",
             "\u2582",
@@ -135,6 +136,7 @@
             "\u2587",
             "\u2588"
         ],
+        "data-format": "ascii",
         "actions": {
             "on-click-right": "mode"
         }
